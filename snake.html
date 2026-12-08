@@ -2,29 +2,29 @@
 <title>Snake</title>
 </head>
 <body style="text-align:center;background:white">
-<button onclick="window.location.href='games.html'">⬅ Back</button>
+<button onclick="window.location.href='games.html'" style="padding:10px;font-size:18px">⬅ Back</button>
 <h1>🐍 SNAKE</h1>
 <h2 id="score">Score: 0 | Best: 0</h2>
 <canvas id="c" width="300" height="300" style="background:black;margin:auto;display:block"></canvas><br>
-<button onclick="startGame()" style="background:#00ff88;color:black;padding:10px">▶ PLAY / RESTART</button><br><br>
-<button onclick="setDir(0,-10)">⬆️</button><br>
-<button onclick="setDir(-10,0)">⬅️</button>
-<button onclick="setDir(10,0)">➡️</button><br>
-<button onclick="setDir(0,10)">⬇️</button>
+<button onclick="startGame()" style="background:#00ff88;color:black;padding:15px 30px;font-size:22px;border-radius:10px">▶ PLAY / RESTART</button><br><br>
+
+<!-- MOTHE CONTROLS -->
+<button onclick="setDir(0,-10)" style="width:80px;height:80px;font-size:35px;background:#eee;border-radius:15px">⬆️</button><br>
+<button onclick="setDir(-10,0)" style="width:80px;height:80px;font-size:35px;background:#eee;border-radius:15px">⬅️</button>
+<button onclick="setDir(10,0)" style="width:80px;height:80px;font-size:35px;background:#eee;border-radius:15px;margin-left:10px">➡️</button><br>
+<button onclick="setDir(0,10)" style="width:80px;height:80px;font-size:35px;background:#eee;border-radius:15px">⬇️</button>
+
 <script>
 let cv=document.getElementById('c');
 let ctx=cv.getContext('2d');
 let snake,dx,dy,food,score,game=null;
 let best=localStorage.getItem('snakeBest')||0;
-
 function snd(f,t){
   try{
     let a=new AudioContext();
-    let o=a.createOscillator();
-    let g=a.createGain();
+    let o=a.createOscillator(); let g=a.createGain();
     o.connect(g); g.connect(a.destination);
-    o.type='square'; o.frequency.value=f;
-    g.gain.value=0.08;
+    o.type='square'; o.frequency.value=f; g.gain.value=0.08;
     o.start(); o.stop(a.currentTime+t);
   }catch(e){}
 }
@@ -32,8 +32,7 @@ function setDir(x,y){
   if(!snake) return;
   if(x!=0&&dx!=0)return;
   if(y!=0&&dy!=0)return;
-  dx=x;dy=y;
-  snd(800,0.05);
+  dx=x;dy=y; snd(800,0.05);
 }
 function startGame(){
   snake=[{x:150,y:150}];
