@@ -10,12 +10,12 @@
 <button onclick="setMode('2p')" id="btn2p" style="padding:10px;background:#00ff88">👬 2 Player</button>
 <br><br>
 
-<div id="board" style="display:grid;grid-template-columns:repeat(3,90px);gap:5px;justify-content:center"></div>
+<div id="boardDiv" style="display:grid;grid-template-columns:repeat(3,90px);gap:5px;justify-content:center"></div>
 <br>
 <button onclick="resetGame()" style="padding:10px;background:black;color:white">🔄 RESTART</button>
 
 <script>
-let board = ["","","","","","","","",""];
+let cells = ["","","","","","","","",""];
 let current = "X";
 let mode = "bot";
 let over = false;
@@ -45,4 +45,98 @@ function setMode(m){
 }
 
 function render(){
-  let b=document.getElementBy
+  let b=document.getElementById('boardDiv');
+  b.innerHTML="";
+  cells.forEach((v,i)=>{
+    let btn=document.createElement('button');
+    btn.innerText=v;
+    btn.style.cssText="width:90px;height:90px;font-size:35px;background:white";
+    btn.onclick=function(){ play(i); };
+    b.appendChild(btn);
+  });
+  if(!over){
+    if(mode=='bot'){
+      document.getElementById('turn').innerText = current=='X' ? "Your Turn - X" : "Bot Thinking...";
+    } else {
+      document.getElementById('turn').innerText = "Player "+current+" Turn";
+    }
+  }
+}
+
+function play(i){
+  if(cells[i]!="" || over) return;
+  if(mode=='bot' && current!='X') return;
+  cells[i]=current;
+  tick();
+  check();
+  if(over) return;
+  if(mode=='bot'){
+    current='O';
+    render();
+    setTimeout(botMove,500);
+  } else {
+    current = current=='X' ? 'O' : 'X';
+    render();
+  }
+}
+
+function botMove(){
+  if(over) return;
+  let empty=[];
+  cells.forEach((v,i)=>{ if(v=="") empty.push(i); });
+  if(empty.length==0) return;
+  let move = findBest('O');
+  if(move==-1) move = findBest('X');
+  if(move==-1) move = empty[Math.floor(Math.random()*empty.length)];
+  cells[move]='O';
+  tick();
+  check();
+  if(!over){ current='X'; render(); }
+}
+
+function findBest(p){
+  let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(let w of wins){
+    let vals=w.map(i=>cells[i]);
+    if(vals.filter(v=>v==p).length==2 && vals.includes("")){
+      return w[vals.indexOf("")];
+    }
+  }
+  return -1;
+}
+
+function check(){
+  let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(let w of wins){
+    if(cells[w[0]]!="" && cells[w[0]]==cells[w[1]] && cells[w[1]]==cells[w[2]]){
+      over=true;
+      let winner=cells[w[0]];
+      if(mode=='bot'){
+        if(winner=='X'){ document.getElementById('turn').innerText="🎉 YOU WIN!"; winSound(); }
+        else { document.getElementById('turn').innerText="🤖 BOT WINS!"; loseSound(); }
+      } else {
+        document.getElementById('turn').innerText="🎉 Player "+winner+" WINS!";
+        winSound();
+      }
+      render();
+      return;
+    }
+  }
+  if(!cells.includes("")){
+    over=true;
+    document.getElementById('turn').innerText="🤝 DRAW!";
+    drawSound();
+    render();
+  } else {
+    render();
+  }
+}
+
+function resetGame(){
+  cells=["","","","","","","","",""];
+  current="X"; over=false;
+  render();
+}
+setMode('bot');
+</script>
+</body></html>
