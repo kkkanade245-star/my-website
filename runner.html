@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Runner</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body style="display:block;height:auto;text-align:center">
+<a href="/games"><button>⬅ Back</button></a>
+<h1>🏃 RUNNER</h1>
+<h2 id="score">Score: 0 | Best: 0</h2>
+<canvas id="c" width="300" height="200" style="background:#222;margin:auto;display:block"></canvas><br>
+<button onclick="startGame()" style="background:#00ff88;color:black">▶ PLAY / RESTART</button><br><br>
+<button onclick="jump()" style="font-size:24px;padding:15px 40px">🦘 JUMP</button>
+<script>
+let cv=document.getElementById('c');
+let ctx=cv.getContext('2d');
+let py,vy,ox,score,game=null,playing=false;
+let best=localStorage.getItem('runnerBest')||0;
+document.getElementById('score').innerText='Score: 0 | Best: '+best;
+function jump(){if(playing&&py==160)vy=-12}
+function startGame(){
+py=160;vy=0;ox=300;score=0;playing=true;
+clearInterval(game);
+game=setInterval(loop,30);
+}
+function loop(){
+vy+=0.8;py+=vy;
+if(py>160){py=160;vy=0}
+ox-=4;
+if(ox<0){ox=300;score+=1;if(score>best){best=score;localStorage.setItem('runnerBest',best)}}
+document.getElementById('score').innerText='Score: '+score+' | Best: '+best;
+ctx.fillStyle='#222';ctx.fillRect(0,0,300,200);
+ctx.fillStyle='#00ff88';ctx.fillRect(30,py,25,25);
+ctx.fillStyle='red';ctx.fillRect(ox,165,20,20);
+if(ox<55&&ox>5&&py>140){clearInterval(game);playing=false;alert('Game Over! Score: '+score)}
+}
+</script>
+</body></html>
+

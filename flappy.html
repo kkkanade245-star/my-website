@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flappy</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body style="display:block;height:auto;text-align:center">
+<a href="/games"><button>⬅ Back</button></a>
+<h1>🐦 FLAPPY BIRD</h1>
+<h2 id="score">Score: 0 | Best: 0</h2>
+<canvas id="c" width="300" height="300" style="background:skyblue;margin:auto;display:block"></canvas><br>
+<button onclick="startGame()" style="background:#00ff88;color:black">▶ PLAY / RESTART</button><br><br>
+<button onclick="flap()" style="font-size:24px;padding:15px 40px">👆 TAP / FLAP</button>
+<script>
+let cv=document.getElementById('c');
+let ctx=cv.getContext('2d');
+let by,bv,pipeX,pipeY,score,game=null,playing=false;
+let best=localStorage.getItem('flappyBest')||0;
+document.getElementById('score').innerText='Score: 0 | Best: '+best;
+function flap(){if(playing)bv=-6}
+function startGame(){
+by=150;bv=0;pipeX=300;pipeY=Math.random()*150;
+score=0;playing=true;
+clearInterval(game);
+game=setInterval(loop,30);
+}
+function loop(){
+bv+=0.4;by+=bv;pipeX-=3;
+if(pipeX<0){pipeX=300;pipeY=Math.random()*150;score+=1;if(score>best){best=score;localStorage.setItem('flappyBest',best)}}
+document.getElementById('score').innerText='Score: '+score+' | Best: '+best;
+ctx.fillStyle='skyblue';ctx.fillRect(0,0,300,300);
+ctx.fillStyle='green';
+ctx.fillRect(pipeX,0,40,pipeY);
+ctx.fillRect(pipeX,pipeY+80,40,300);
+ctx.fillStyle='yellow';
+ctx.beginPath();ctx.arc(80,by,15,0,7);ctx.fill();
+if(by>300||by<0){clearInterval(game);playing=false;alert('Game Over! Score: '+score)}
+}
+</script>
+</body></html>
