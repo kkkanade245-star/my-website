@@ -3,7 +3,7 @@
 </head>
 <body style="text-align:center;background:#70c5ce">
 <button onclick="window.location.href='games.html'">⬅ Back</button>
-<h1>🐦 FLAPPY</h1>
+<h1>🦅 FLAPPY BIRD</h1>
 <h2 id="score">Score: 0 | Best: 0</h2>
 <canvas id="c" width="300" height="400" style="background:#70c5ce;margin:auto;display:block;border:2px solid black"></canvas><br>
 <button onclick="startGame()" style="background:yellow;padding:10px">▶ PLAY / RESTART</button>
@@ -31,7 +31,6 @@ function snd(f,t,type){
 function flapSound(){ snd(600,0.12,'sine'); }
 function hitSound(){ snd(150,0.4,'sawtooth'); }
 function scoreSound(){ snd(1000,0.1,'square'); }
-function winSound(){ snd(523,0.2); setTimeout(()=>snd(784,0.3),200); }
 
 function toggleMusic(){
   musicOn=!musicOn;
@@ -50,13 +49,11 @@ function startBGM(){
     i++;
   },400);
 }
-
 function flap(){
   if(!started) return;
   vel=-8;
   flapSound();
 }
-
 function startGame(){
   birdY=200; vel=0; pipes=[]; score=0; started=true;
   document.getElementById('score').innerText='Score: '+score+' | Best: '+best;
@@ -65,16 +62,13 @@ function startGame(){
   snd(800,0.1);
   game=setInterval(loop,30);
 }
-
 function loop(){
   vel+=0.5;
   birdY+=vel;
-
   if(pipes.length==0 || pipes[pipes.length-1].x < 150){
     let gapY=Math.floor(Math.random()*200)+50;
     pipes.push({x:300, gapY:gapY, passed:false});
   }
-
   for(let p of pipes){
     p.x-=3;
     if(!p.passed && p.x < 50){
@@ -86,20 +80,17 @@ function loop(){
     }
   }
   pipes=pipes.filter(p=>p.x>-50);
-
-  // DRAW
   ctx.fillStyle='#70c5ce'; ctx.fillRect(0,0,300,400);
   ctx.fillStyle='green';
   for(let p of pipes){
     ctx.fillRect(p.x,0,40,p.gapY-60);
     ctx.fillRect(p.x,p.gapY+60,40,400-p.gapY-60);
   }
-  ctx.fillStyle='yellow';
-  ctx.beginPath(); ctx.arc(60,birdY,15,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='orange'; ctx.fillRect(60,birdY-2,15,5);
+  // REAL BIRD - Emoji Bird
+  ctx.font='35px Arial';
+  ctx.fillText('🦅',40,birdY+12);
   ctx.fillStyle='brown'; ctx.fillRect(0,390,300,10);
 
-  // COLLISION - PIPE + GROUND + TOP - PAKKA GAME OVER
   let dead=false;
   if(birdY>=380 || birdY<=0) dead=true;
   for(let p of pipes){
