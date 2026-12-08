@@ -9,18 +9,18 @@
 <canvas id="c" width="320" height="380" style="background:#87CEEB;margin:auto;display:block;border:2px solid black"></canvas><br>
 <button onclick="startGame()" style="padding:10px;background:#00ff88">▶ PLAY / RESTART</button>
 <button onclick="jump()" style="padding:15px 50px;font-size:20px;background:yellow">⬆️ JUMP</button>
-<p>1 Tap = Jump | 2 Tap jaldi = Double Jump + Top Path</p>
+<br>
+<button onclick="goDown()" style="padding:10px;background:orange">⬇️ NEECHE AAO</button>
+<p>1 Tap = Jump | 2 Tap = Upar Path | Neeche button = Wapas Neeche</p>
 <script>
 let cv=document.getElementById('c');
 let ctx=cv.getContext('2d');
-let crabY, vel, groundY=300, topPathY=180;
-let onTop=false, obstacles=[], clouds=[], score, best, game=null, started=false, speed=3, level=1;
-let lastTap=0, jumps=0;
-let dayTime=0, weatherMode=0, lastWeather=0;
+let crabY,vel,groundY=300,topPathY=180;
+let onTop=false,obstacles=[],clouds=[],score,best,game=null,started=false,speed=3,level=1;
+let lastTap=0,jumps=0,dayTime=0,weatherMode=0,lastWeather=0,topTime=0;
 best=localStorage.getItem('runnerBest')||0;
-let obsList=['🪨','🪵','🐵','🐔','🐶','🐷','🐧','🐗','🦇','🐝','🪱','🐛','🦋','🐌','🐜','🦕','🦖','🦎','🐍','🐢','🐆','🐅','🦓','🐃','🐄','🦌','🦛','🐪','🦒','🦘','🐘','🐎','🐐','🐏','🐑','🐕','🐈','🦃','🦨','🐿','🐉','🐲','🌵','🍄','💥','⚡'];
+let obsList=['🪨','🐵','🐔','🐶','🐷','🐧','🐗','🦇','🐝','🐛','🐌','🦎','🐍','🐢','🐆','🐅','🦓','🐄','🦌','🐪','🦒','🐘','🐎','🐐','🐑','🐕','🐈','🦃','🐿','🐉','🌵','🍄','💥','⚡'];
 let obsIndex=0;
-
 function snd(f,t,type){
   try{
     let a=new AudioContext();
@@ -35,7 +35,8 @@ function snd2(f1,f2,t,type){
     let a=new AudioContext();
     let o=a.createOscillator(); let g=a.createGain();
     o.connect(g); g.connect(a.destination);
-    o.type=type||'sawtooth'; o.frequency.setValueAtTime(f1,a.currentTime);
+    o.type=type||'sawtooth';
+    o.frequency.setValueAtTime(f1,a.currentTime);
     o.frequency.linearRampToValueAtTime(f2,a.currentTime+t);
     g.gain.value=0.08;
     o.start(); o.stop(a.currentTime+t);
@@ -45,87 +46,83 @@ function jumpSound(){ snd(400,0.12); setTimeout(()=>snd(900,0.1),80); }
 function hitSound(){ snd(150,0.5,'sawtooth'); }
 function scoreSound(){ snd(1000,0.08); }
 function starSound(){ snd(1200,0.2,'sine'); }
-function thunderSound(){ snd2(100,40,0.8,'sawtooth'); setTimeout(()=>snd2(80,30,0.6,'sawtooth'),100); }
-function rainSound(){ snd(2000,0.2,'sine'); }
-
+function thunderSound(){ snd2(100,40,0.8,'sawtooth'); }
 function animalSound(e){
-  if(e=='🐄'||e=='🐃'||e=='🐂') snd2(200,80,0.4,'sawtooth'); // Moo
-  else if(e=='🐶'||e=='🐕') { snd(600,0.08); setTimeout(()=>snd(600,0.08),120); } // Bhau Bhau
-  else if(e=='🐈') snd2(800,1200,0.3,'sine'); // Meow
-  else if(e=='🐍') snd(1200,0.3,'sawtooth'); // Fizzz
-  else if(e=='🐝') snd(300,0.3,'sawtooth'); // Bzzz
-  else if(e=='🐔') { snd(900,0.08); setTimeout(()=>snd(700,0.1),100); }
-  else if(e=='🦁'||e=='🐅'||e=='🐆') snd2(100,60,0.5,'sawtooth');
-  else if(e=='🐘') snd2(300,100,0.5,'sawtooth');
-  else if(e=='🐵') { snd(500,0.08); setTimeout(()=>snd(700,0.08),100); }
+  if(e=='🐄') snd2(200,80,0.4,'sawtooth');
+  else if(e=='🐶'||e=='🐕'){ snd(600,0.08); setTimeout(()=>snd(600,0.08),120); }
+  else if(e=='🐈') snd2(800,1200,0.3,'sine');
+  else if(e=='🐍') snd(1200,0.3,'sawtooth');
+  else if(e=='🐝') snd(300,0.3,'sawtooth');
   else if(e=='⚡') thunderSound();
   else if(e=='💥') snd2(200,20,0.4,'sawtooth');
   else snd(900,0.08);
 }
-
 function jump(){
   if(!started) return;
   let now=Date.now();
-  if(now-lastTap < 300){
-    if(jumps<2){ vel=-12; jumps++; onTop=true; starSound(); }
-  } else {
+  if(now-lastTap<300){
+    if(jumps<2){ vel=-12; jumps++; onTop=true; topTime=Date.now(); starSound(); }
+  }else{
     if(jumps<2){ vel=-10; jumps++; jumpSound(); }
   }
   lastTap=now;
 }
+function goDown(){
+  // NEECHE AANE KA BUTTON
+  if(!started) return;
+  onTop=false;
+  snd(500,0.1);
+}
 function startGame(){
   crabY=groundY; vel=0; obstacles=[]; clouds=[]; score=0; level=1; speed=3; started=true; jumps=0; onTop=false;
   dayTime=0; weatherMode=0; lastWeather=0;
-  for(let i=0;i<4;i++) clouds.push({x:Math.random()*320, y:Math.random()*100});
-  clearInterval(game);
-  snd(800,0.1);
-  game=setInterval(loop,30);
+  for(let i=0;i<4;i++) clouds.push({x:Math.random()*320,y:Math.random()*100});
+  clearInterval(game); snd(800,0.1); game=setInterval(loop,30);
 }
 function loop(){
   dayTime++;
-  let isNight = Math.floor(dayTime/500)%2==1;
-  weatherMode = Math.floor(dayTime/800)%3;
+  let isNight=Math.floor(dayTime/500)%2==1;
+  weatherMode=Math.floor(dayTime/800)%3;
   if(weatherMode!=lastWeather){
-    if(weatherMode==1){ thunderSound(); rainSound(); }
+    if(weatherMode==1) thunderSound();
     lastWeather=weatherMode;
   }
+  // 3 sec baad upar se khud neeche
+  if(onTop && Date.now()-topTime>3000){ onTop=false; }
   vel+=0.6; crabY+=vel;
-  let targetY = onTop ? topPathY : groundY;
+  let targetY=onTop?topPathY:groundY;
   if(crabY>=targetY){ crabY=targetY; vel=0; jumps=0; if(crabY==groundY) onTop=false; }
   if(crabY<50) crabY=50;
   clouds.forEach(cl=>{ cl.x-=1; if(cl.x<-60) cl.x=330; });
-  if(obstacles.length==0 || obstacles[obstacles.length-1].x < 180){
-    let emoji=obsList[obsIndex % obsList.length]; obsIndex++;
-    let isTop = Math.random()<0.3;
-    obstacles.push({x:330, emoji:emoji, y: isTop ? topPathY : groundY, played:false});
+  if(obstacles.length==0||obstacles[obstacles.length-1].x<180){
+    let emoji=obsList[obsIndex%obsList.length]; obsIndex++;
+    let isTop=Math.random()<0.3;
+    obstacles.push({x:330,emoji:emoji,y:isTop?topPathY:groundY,played:false});
   }
   obstacles.forEach(o=>{
     o.x-=speed;
-    // Janwar paas aayega to uska sound
-    if(!o.played && o.x<200 && o.x>180){ o.played=true; animalSound(o.emoji); }
+    if(!o.played&&o.x<200&&o.x>180){ o.played=true; animalSound(o.emoji); }
   });
   obstacles=obstacles.filter(o=>o.x>-40);
   score++;
   if(score%10==0) scoreSound();
   if(score>best){ best=score; localStorage.setItem('runnerBest',best); }
-  level = 1 + Math.floor(score/100);
-  speed = 3 + Math.floor(score/100)*1.5;
+  level=1+Math.floor(score/100);
+  speed=3+Math.floor(score/100)*1.5;
   if(speed>10) speed=10;
   document.getElementById('score').innerText='Score: '+score+' | Best: '+best+' | Level: '+level;
-  let wText = isNight ? '🌙 Night' : '🌞 Day';
+  let wText=isNight?'🌙 Night':'🌞 Day';
   if(weatherMode==1) wText+=' - 🌧️ Rain + ⚡ Bijli';
   else if(weatherMode==2) wText+=' - ☁️ Cloudy';
   else wText+=' - Clear Sky';
   document.getElementById('weather').innerText=wText;
-  let sky = isNight ? '#1a1a40' : '#87CEEB';
-  if(weatherMode==2) sky = isNight ? '#222244' : '#a0b8c8';
+  let sky=isNight?'#1a1a40':'#87CEEB';
   ctx.fillStyle=sky; ctx.fillRect(0,0,320,380);
   ctx.font='30px Arial';
   clouds.forEach(cl=>{ ctx.fillText('☁️',cl.x,cl.y); });
   if(weatherMode==1){
     ctx.strokeStyle='rgba(255,255,255,0.7)';
     for(let i=0;i<20;i++){ let rx=Math.random()*320; ctx.beginPath(); ctx.moveTo(rx,Math.random()*380); ctx.lineTo(rx-5,Math.random()*380+10); ctx.stroke(); }
-    if(Math.random()<0.02){ ctx.fillStyle='yellow'; ctx.font='40px Arial'; ctx.fillText('⚡',Math.random()*280,50); }
   }
   ctx.fillStyle='#8B4513'; ctx.fillRect(0,topPathY+30,320,10);
   ctx.fillStyle='#228B22'; ctx.fillRect(0,topPathY+30,320,5);
@@ -135,10 +132,10 @@ function loop(){
   obstacles.forEach(o=>{ ctx.fillText(o.emoji,o.x,o.y+25); });
   ctx.font='32px Arial';
   ctx.fillText('🦀',50,crabY+25);
-  if(onTop){ ctx.font='20px Arial'; ctx.fillText('⭐',50,crabY-10); }
+  if(onTop){ ctx.font='20px Arial'; ctx.fillText('⭐ UPAR',50,crabY-10); }
   for(let o of obstacles){
-    if(50+25 > o.x && 50 < o.x+25){
-      if(crabY+30 > o.y+5 && crabY < o.y+25){
+    if(50+25>o.x&&50<o.x+25){
+      if(crabY+30>o.y+5&&crabY<o.y+25){
         clearInterval(game); started=false; hitSound();
         alert('Game Over! Score: '+score+' Level: '+level);
         break;
@@ -146,7 +143,6 @@ function loop(){
     }
   }
 }
-cv.addEventListener('click', jump);
-document.addEventListener('keydown', e=>{ if(e.code=='Space') jump(); });
+cv.addEventListener('click',jump);
 </script>
 </body></html>
