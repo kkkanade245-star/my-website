@@ -1,57 +1,48 @@
-<!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tic Tac Toe</title>
-<link rel="stylesheet" href="style.css">
 </head>
-<body style="display:block;height:auto;text-align:center">
-<a href="games.html"><button>⬅ Back</button></a>
-<h1>❌ TIC TAC TOE ⭕</h1>
-<h2 id="score">X: 0 | O: 0</h2>
-<h2 id="msg">X ki Baari</h2>
-<div id="ttt"></div><br>
-<button onclick="resetTTT()" style="background:#00ff88;color:black">🔄 RESTART</button>
-<script>
-let board=['','','','','','','','',''];
-let turn='X';
-let scoreX=0,scoreO=0;
-function drawTTT(){
-let h='';
-board.forEach((v,i)=>{
-h+='<button style="width:70px;height:70px;font-size:30px;margin:2px" onclick="playTTT('+i+')">'+v+'</button>';
-if((i+1)%3==0)h+='<br>';
-});
-document.getElementById('ttt').innerHTML=h;
-}
-function playTTT(i){
-if(board[i]==''){
-board[i]=turn;
-drawTTT();
-checkWin();
-if(document.getElementById('msg').innerText.includes('Jeet')==false){
-turn=turn=='X'?'O':'X';
-document.getElementById('msg').innerText=turn+' ki Baari';
-}
-}
-}
-function checkWin(){
-let w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-for(let c of w){
-if(board[c[0]]&&board[c[0]]==board[c[1]]&&board[c[1]]==board[c[2]]){
-document.getElementById('msg').innerText=board[c[0]]+' Jeet Gaya! 🎉';
-if(board[c[0]]=='X')scoreX++;else scoreO++;
-document.getElementById('score').innerText='X: '+scoreX+' | O: '+scoreO;
-return;
-}
-}
-if(board.includes('')==false){document.getElementById('msg').innerText='Draw! 😅'}
-}
-function resetTTT(){
-board=['','','','','','','','',''];
-turn='X';
-document.getElementById('msg').innerText='X ki Baari';
-drawTTT();
-}
-drawTTT();
-</script>
-</body></html>
+<body style="text-align:center;background:#f0f0f0">
+<button onclick="window.location.href='games.html'">⬅ Back</button>
+<h1>❌⭕ TIC TAC TOE</h1>
+<h2 id="turn">Choose Mode</h2>
 
+<button onclick="setMode('bot')" id="btnBot" style="padding:10px;background:yellow">🤖 Play with Bot</button>
+<button onclick="setMode('2p')" id="btn2p" style="padding:10px;background:#00ff88">👬 2 Player</button>
+<br><br>
+
+<div id="board" style="display:grid;grid-template-columns:repeat(3,90px);gap:5px;justify-content:center"></div>
+<br>
+<button onclick="resetGame()" style="padding:10px;background:black;color:white">🔄 RESTART</button>
+
+<script>
+let board = ["","","","","","","","",""];
+let current = "X";
+let mode = "bot";
+let over = false;
+
+function snd(f,t,type){
+  try{
+    let a=new AudioContext();
+    let o=a.createOscillator();
+    let g=a.createGain();
+    o.connect(g); g.connect(a.destination);
+    o.type=type||'square'; o.frequency.value=f;
+    g.gain.value=0.08;
+    o.start(); o.stop(a.currentTime+t);
+  }catch(e){}
+}
+function tick(){ snd(800,0.05); }
+function winSound(){ snd(523,0.2); setTimeout(()=>snd(659,0.2),200); setTimeout(()=>snd(784,0.4),400); }
+function loseSound(){ snd(300,0.3,'sawtooth'); setTimeout(()=>snd(150,0.5,'sawtooth'),300); }
+function drawSound(){ snd(500,0.2); }
+
+function setMode(m){
+  mode=m;
+  tick();
+  document.getElementById('btnBot').style.border = m=='bot'?'3px solid black':'none';
+  document.getElementById('btn2p').style.border = m=='2p'?'3px solid black':'none';
+  resetGame();
+}
+
+function render(){
+  let b=document.getElementBy
